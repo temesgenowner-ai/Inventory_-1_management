@@ -1,0 +1,3485 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>inventor first version 1.3</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="am" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>የምርት ክምችት ማስተዳደሪያ</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* LOGIN SCREEN STYLES */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 30px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 3px solid var(--secondary);
+        }
+
+        .login-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .login-subtitle {
+            font-size: 16px;
+            color: var(--gray);
+            margin-bottom: 25px;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 4px;
+            background: var(--light);
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--dark);
+            color: var(--light);
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .login-btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        .login-error {
+            color: var(--danger);
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #000000;
+            --secondary: #00AA00;
+            --danger: #FF0000;
+            --light: #FFFFFF;
+            --dark: #000000;
+            --border: #CCCCCC;
+            --gray: #666666;
+            --warning: #FF9900;
+            --sold-out: #FFF3CD;
+            --summary-active: rgba(0, 170, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Noto Sans Ethiopic', 'Arial', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            padding-top: 0;
+            padding-bottom: 120px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .container {
+            padding: 16px;
+            margin-top: 0;
+        }
+
+        header {
+            background: var(--dark);
+            color: var(--light);
+            padding: 16px 16px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            width: 100%;
+            z-index: 1000;
+            border-bottom: 4px solid var(--secondary);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--light);
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 4px;
+            color: var(--light);
+        }
+
+        .reset-button {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            color: var(--light);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+            border: 3px solid var(--light);
+            font-size: 24px;
+        }
+
+        .filter-section {
+            background: var(--light);
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--dark);
+            position: relative;
+            width: 100%;
+            z-index: 1000;
+            max-width: 500px;
+            margin: 0 auto;
+            min-height: 110px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .filter-btn {
+            flex: 1;
+            padding: 14px 8px;
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            background: var(--light);
+            color: var(--dark);
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 600;
+            min-height: 50px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .filter-btn.active {
+            background: var(--dark);
+            color: var(--light);
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 0;
+            align-items: center;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--light);
+            color: var(--dark);
+            min-height: 50px;
+            height: 50px;
+        }
+
+        .search-btn {
+            padding: 0 20px;
+            background: var(--dark);
+            color: var(--light);
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            min-width: 80px;
+            min-height: 50px;
+            height: 50px;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clear-btn {
+            padding: 0 20px;
+            background: var(--danger);
+            color: var(--light);
+            border: 2px solid var(--danger);
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            min-width: 60px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            height: 50px;
+            line-height: normal;
+        }
+
+        /* Filtering Bar Styles */
+        .filtering-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--light);
+            padding: 6px;
+            border-radius: 8px;
+            margin: 8px 16px 15px 16px;
+            border: 2px solid var(--dark);
+            position: relative;
+            width: calc(100% - 32px);
+            max-width: 500px;
+            z-index: 900;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 50px;
+            align-items: center;
+        }
+
+        .filtering-item {
+            text-align: center;
+            flex: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            min-height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: none;
+            background: none;
+            font-family: inherit;
+            font-size: inherit;
+        }
+
+        .filtering-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .filtering-item.active {
+            background-color: rgba(0, 170, 0, 0.1);
+            border: 2px solid var(--secondary);
+        }
+
+        .filtering-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            line-height: 1.2;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .filtering-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        .summary-bar {
+            display: flex;
+            justify-content: space-around;
+            background: var(--light);
+            padding: 6px;
+            border-radius: 8px;
+            margin: 15px 16px 8px 16px;
+            border: 2px solid var(--dark);
+            position: relative;
+            width: calc(100% - 32px);
+            max-width: 500px;
+            z-index: 900;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 50px;
+            align-items: center;
+        }
+
+        .summary-item {
+            text-align: center;
+            flex: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+            min-height: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .summary-item:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        .summary-item.active {
+            background-color: var(--summary-active);
+            border: 2px solid var(--secondary);
+        }
+
+        .summary-value {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--dark);
+            line-height: 1.2;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 2px;
+            line-height: 1.2;
+        }
+
+        /* Added Loss Indicator */
+        .loss-indicator {
+            color: var(--danger);
+        }
+
+        .dropdown-menu {
+            position: fixed;
+            background: var(--light);
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 2000;
+            width: calc(100vw - 32px);
+            max-width: 300px;
+            max-height: 50vh;
+            overflow-y: auto;
+            display: none;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .dropdown-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #f5f5f5;
+        }
+
+        .dropdown-item.active {
+            background: var(--dark);
+            color: var(--light);
+        }
+
+        .sold-out-label {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--warning);
+            color: var(--dark);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .product-item.sold-out {
+            background: var(--sold-out);
+            border-color: var(--warning);
+        }
+
+        .card {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 2px solid var(--dark);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px;
+            border: 2px solid var(--dark);
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+            color: var(--light);
+            background: var(--dark);
+        }
+
+        .btn-primary {
+            background: var(--dark);
+            color: var(--light);
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background: #333333;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: var(--light);
+            border-color: var(--secondary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: var(--light);
+            border-color: var(--danger);
+        }
+
+        .btn-small {
+            padding: 10px 16px;
+            font-size: 14px;
+            width: auto;
+            display: inline-block;
+            margin: 0 4px;
+            border-width: 1px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--dark);
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        /* Remove default datalist arrow */
+        input[type="text"]::-webkit-calendar-picker-indicator {
+            display: none !important;
+        }
+        
+        input::-webkit-list-button {
+            display: none !important;
+        }
+        
+        /* Fix for Firefox */
+        input[type="text"][list] {
+            background-image: none !important;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--light);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlide 0.3s ease;
+            border: 3px solid var(--dark);
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 2px solid var(--dark);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--dark);
+            background: #f8f8f8;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 16px 20px;
+            border-top: 2px solid var(--dark);
+            text-align: right;
+            background: #f8f8f8;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .product-item {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 2px solid var(--dark);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .product-item.low-stock {
+            border-color: var(--danger);
+            background: #FFF0F0;
+        }
+
+        .low-stock-indicator {
+            position: absolute;
+            top: 10px;
+            right: 30px;
+            width: 12px;
+            height: 12px;
+            background: var(--danger);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+            z-index: 1;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 8px;
+        }
+
+        .product-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .product-category {
+            background: var(--dark);
+            color: var(--light);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .product-quantity {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 16px;
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .product-total-profit {
+            color: var(--secondary);
+            font-weight: 600;
+            font-size: 16px;
+            margin-top: 8px;
+            padding: 8px;
+            background: #F0FFF0;
+            border-radius: 4px;
+            border: 1px solid var(--secondary);
+        }
+
+        .history-section {
+            margin-top: 20px;
+            border-top: 2px solid var(--dark);
+            padding-top: 15px;
+        }
+
+        .history-title {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-title-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dropdown-icon {
+            transition: transform 0.3s;
+        }
+
+        .history-container {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .history-container.expanded {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: #f8f8f8;
+            position: relative;
+        }
+
+        .history-type {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 4px;
+        }
+
+        .history-type.added {
+            color: var(--dark);
+        }
+
+        .history-type.restock {
+            color: var(--dark);
+        }
+
+        .history-type.sale {
+            color: var(--dark);
+        }
+
+        .history-profit {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .history-details {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 14px;
+            color: var(--gray);
+        }
+
+        .history-date {
+            font-style: italic;
+        }
+
+        .delete-history-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-size: 12px;
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+
+        .product-actions .btn-small {
+            flex: 1 1 calc(33.333% - 8px);
+            min-width: 0;
+            text-align: center;
+            padding: 10px 8px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 42px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--border);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: var(--light);
+            padding: 14px 24px;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            animation: toastSlide 0.3s ease;
+            border: 2px solid var(--secondary);
+        }
+
+        @keyframes toastSlide {
+            from { bottom: -50px; opacity: 0; }
+            to { bottom: 100px; opacity: 1; }
+        }
+
+        .batch-dropdown {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--dark);
+            border-radius: 6px;
+            font-size: 14px;
+            background: var(--light);
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+
+        .batch-info {
+            font-size: 14px;
+            color: var(--gray);
+            margin-top: 5px;
+            padding: 8px;
+            background: #f8f8f8;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        /* History View Styles */
+        .history-view {
+            display: none;
+        }
+
+        .history-view.active {
+            display: block;
+        }
+
+        .history-view-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-align: center;
+            color: var(--dark);
+            border-bottom: 2px solid var(--dark);
+            padding-bottom: 10px;
+        }
+
+        .history-view-item {
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--light);
+        }
+
+        .history-view-date {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 5px;
+        }
+
+        .history-view-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .history-view-profit {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        .history-view-loss {
+            font-weight: 600;
+            color: var(--danger);
+        }
+
+        .back-button {
+            margin: 15px 0;
+            padding: 12px;
+            background: var(--dark);
+            color: var(--light);
+            border: 2px solid var(--dark);
+            border-radius: 6px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* NEW: Category input with dropdown */
+        .category-input-container {
+            position: relative;
+        }
+
+        .category-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: var(--light);
+            border: 2px solid var(--dark);
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1001;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .category-suggestion-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            color: var(--dark);
+        }
+
+        .category-suggestion-item:hover {
+            background: #f5f5f5;
+        }
+
+        .category-suggestion-item:last-child {
+            border-bottom: none;
+        }
+
+        /* NEW: Smooth transition for filtering */
+        .transition-smooth {
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-top: 0;
+                padding-bottom: 100px;
+            }
+            
+            .container {
+                padding: 12px;
+            }
+            
+            .btn {
+                padding: 16px;
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+            
+            .product-item {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+            
+            .filter-row {
+                flex-direction: row;
+                margin-bottom: 8px;
+            }
+            
+            .filter-btn {
+                font-size: 13px;
+                padding: 10px 6px;
+                min-height: 42px;
+            }
+            
+            .search-row {
+                margin-bottom: 0;
+            }
+            
+            .search-input {
+                font-size: 13px;
+                padding: 10px;
+                min-height: 42px;
+                height: 42px;
+            }
+            
+            .search-btn, .clear-btn {
+                font-size: 13px;
+                padding: 0 12px;
+                min-height: 42px;
+                height: 42px;
+                min-width: auto;
+            }
+            
+            .clear-btn {
+                padding: 0 12px;
+                min-height: 42px;
+                height: 42px;
+                min-width: 42px;
+                line-height: normal;
+            }
+            
+            .product-actions .btn-small {
+                font-size: 12px;
+                padding: 8px 4px;
+                min-width: calc(33.333% - 6px);
+                height: 38px;
+            }
+            
+            .dropdown-menu {
+                width: calc(100vw - 32px);
+                max-width: 280px;
+            }
+            
+            .summary-bar {
+                width: calc(100% - 24px);
+                margin: 15px 12px 8px 12px;
+                padding: 4px;
+                border-radius: 8px;
+                min-height: 45px;
+            }
+            
+            .filtering-bar {
+                width: calc(100% - 24px);
+                margin: 8px 12px 15px 12px;
+                padding: 4px;
+                border-radius: 8px;
+                min-height: 45px;
+            }
+            
+            .filter-section {
+                min-height: 100px;
+                padding: 8px 12px;
+            }
+            
+            .summary-item {
+                padding: 1px 2px;
+                min-height: 35px;
+            }
+            
+            .filtering-item {
+                padding: 1px 2px;
+                min-height: 35px;
+            }
+            
+            .summary-value {
+                font-size: 15px;
+            }
+            
+            .summary-label {
+                font-size: 11px;
+                margin-top: 1px;
+            }
+            
+            .filtering-value {
+                font-size: 15px;
+            }
+            
+            .filtering-label {
+                font-size: 11px;
+                margin-top: 1px;
+            }
+            
+            .product-name {
+                font-size: 18px;
+            }
+            
+            .product-category {
+                font-size: 12px;
+                padding: 3px 8px;
+            }
+            
+            .product-quantity {
+                font-size: 14px;
+            }
+            
+            .header-title {
+                font-size: 20px;
+            }
+            
+            .header-subtitle {
+                font-size: 13px;
+            }
+            
+            .history-item {
+                padding: 10px;
+                margin-bottom: 6px;
+            }
+            
+            .reset-button {
+                width: 55px;
+                height: 55px;
+                font-size: 22px;
+            }
+
+            /* Login mobile styles */
+            .login-box {
+                padding: 20px;
+                width: 95%;
+            }
+            
+            .login-title {
+                font-size: 20px;
+            }
+            
+            .login-subtitle {
+                font-size: 14px;
+            }
+            
+            .login-input {
+                padding: 14px;
+                font-size: 16px;
+            }
+        }
+
+        @font-face {
+            font-family: 'Noto Sans Ethiopic';
+            src: url('https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600&display=swap');
+        }
+
+        body {
+            font-family: 'Noto Sans Ethiopic', 'Segoe UI', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div class="login-overlay" id="loginScreen">
+        <div class="login-box">
+            <div class="login-title">የምርት ክምችት ማስተዳደሪያ</div>
+            <div class="login-subtitle">ለግል አጠቃቀም</div>
+            <input type="password" id="loginCode" class="login-input" placeholder="••••••••" maxlength="8" inputmode="numeric">
+            <button id="loginBtn" class="login-btn">ግባ</button>
+            <div class="login-error" id="loginError">የተሳሳተ ኮድ. እባክዎ እንደገና ይሞክሩ</div>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTENT (Hidden until login) -->
+    <div id="appContent" class="hidden">
+        <header>
+            <div class="header-title">የምርት ክምችት ማስተዳደሪያ</div>
+            <div class="header-subtitle">ለግል አጠቃቀም</div>
+        </header>
+
+        <div class="filter-section">
+            <div class="filter-row">
+                <button class="filter-btn" id="categoryFilterBtn">
+                    <i class="fas fa-filter"></i> 
+                    <span id="categoryFilterText">ምድብ</span>
+                </button>
+                <button class="filter-btn" id="timeFilterBtn">
+                    <i class="fas fa-clock"></i> 
+                    <span id="timeFilterText">ጊዜ</span>
+                </button>
+            </div>
+            <div class="search-row">
+                <input type="text" id="searchInput" class="search-input" placeholder="ምርት ስም ፈልግ...">
+                <button id="searchBtn" class="search-btn">ፈልግ</button>
+                <button id="clearBtn" class="clear-btn" title="ፍለጋ አጽዳ">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="summary-bar" id="summaryBar">
+            <div class="summary-item" id="summaryProfitItem">
+                <div class="summary-value" id="summaryProfit">0 ብር</div>
+                <div class="summary-label">ትርፍ</div>
+            </div>
+            <div class="summary-item" id="summaryLossItem">
+                <div class="summary-value loss-indicator" id="summaryLoss">0 ብር</div>
+                <div class="summary-label">ኪሳራ</div>
+            </div>
+            <div class="summary-item" id="summaryLowStockItem">
+                <div class="summary-value" id="summaryLowStock">0</div>
+                <div class="summary-label">ትንሽ ክምችት</div>
+            </div>
+            <div class="summary-item" id="summaryTotalItem">
+                <div class="summary-value" id="summaryTotal">0</div>
+                <div class="summary-label">ሁሉም ምርቶች</div>
+            </div>
+        </div>
+
+        <!-- FILTERING BAR -->
+        <div class="filtering-bar" id="filteringBar">
+            <button class="filtering-item" id="filterSalesBtn">
+                <div class="filtering-label">ሽያጭ</div>
+            </button>
+            <button class="filtering-item" id="filterStockBtn">
+                <div class="filtering-label">ክምችት</div>
+            </button>
+            <button class="filtering-item" id="filterSoldOutBtn">
+                <div class="filtering-label">የተሸጠ</div>
+            </button>
+            <button class="filtering-item active" id="filterWholeProductBtn">
+                <div class="filtering-label">ሁሉም ምርቶች</div>
+            </button>
+        </div>
+
+        <div class="container">
+            <button class="btn btn-primary" id="addProductBtn">
+                <i class="fas fa-plus"></i> ምርት ጨምር
+            </button>
+
+            <!-- History Views -->
+            <div id="profitHistoryView" class="history-view">
+                <div class="history-view-header">የትርፍ ታሪክ</div>
+                <div id="profitHistoryList"></div>
+                <div class="back-button" id="backFromProfit">ወደ ኋላ</div>
+            </div>
+            
+            <div id="lossHistoryView" class="history-view">
+                <div class="history-view-header">የኪሳራ ታሪክ</div>
+                <div id="lossHistoryList"></div>
+                <div class="back-button" id="backFromLoss">ወደ ኋላ</div>
+            </div>
+
+            <!-- New History Views for Filtering Bar -->
+            <div id="salesHistoryView" class="history-view">
+                <div class="history-view-header">ሁሉም ሽያጮች</div>
+                <div id="salesHistoryList"></div>
+                <div class="back-button" id="backFromSales">ወደ ኋላ</div>
+            </div>
+            
+            <div id="stockHistoryView" class="history-view">
+                <div class="history-view-header">ሁሉም ክምችቶች</div>
+                <div id="stockHistoryList"></div>
+                <div class="back-button" id="backFromStock">ወደ ኋላ</div>
+            </div>
+
+            <!-- Main Products List -->
+            <div id="productsList"></div>
+        </div>
+
+        <div class="reset-button" id="resetButton" title="ሁሉንም ማጣሪያ አጽዳ">
+            <i class="fas fa-redo"></i>
+        </div>
+
+        <div id="categoryDropdown" class="dropdown-menu">
+            <div class="dropdown-item" data-category="">ሁሉም ምድቦች</div>
+            <div id="categoryList"></div>
+        </div>
+        
+        <div id="timeDropdown" class="dropdown-menu">
+            <div class="dropdown-item" data-time="">ሁሉንም ጊዜ</div>
+            <div class="dropdown-item" data-time="1">1 ቀን</div>
+            <div class="dropdown-item" data-time="7">1 ሳምንት</div>
+            <div class="dropdown-item" data-time="14">2 ሳምንት</div>
+            <div class="dropdown-item" data-time="21">3 ሳምንት</div>
+            <div class="dropdown-item" data-time="30">1 ወር</div>
+            <div class="dropdown-item" data-time="90">3 ወራት</div>
+            <div class="dropdown-item" data-time="180">6 ወራት</div>
+        </div>
+
+        <div id="addProductModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">አዲስ ምርት ጨምር</div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">ምርት ስም *</label>
+                        <input type="text" id="productName" class="form-input" placeholder="ምርት ስም አስገባ">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ምድብ</label>
+                        <div class="category-input-container">
+                            <input type="text" id="productCategory" class="form-input" placeholder="ምድብ ምረጥ ወይም አዲስ ይጻፉ">
+                            <div id="categorySuggestions" class="category-suggestions"></div>
+                        </div>
+                        <small style="color: var(--gray); font-size: 12px; display: block; margin-top: 4px;">
+                            የተጨመሩ ምድቦችን ለማየት በማስገቢያው ውስጥ ይጫኑ ወይም አዲስ ይጻፉ
+                        </small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ብዛት *</label>
+                        <input type="number" id="productQuantity" class="form-input" placeholder="ብዛት" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">የግዢ ዋጋ (በአንድ) *</label>
+                        <input type="number" id="productCostPrice" class="form-input" placeholder="የግዢ ዋጋ" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-small btn-secondary" id="cancelAdd">ሰርዝ</button>
+                    <button class="btn btn-small btn-primary" id="saveProduct">አስቀምጥ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="restockModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">ክምችት አደስ</div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">ምርት: <span id="restockProductName"></span></label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">የሚያደስሱ ብዛት *</label>
+                        <input type="number" id="restockQuantity" class="form-input" placeholder="ብዛት" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">የግዢ ዋጋ (በአንድ) *</label>
+                        <input type="number" id="restockPrice" class="form-input" placeholder="የግዢ ዋጋ" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-small btn-secondary" id="cancelRestock">ሰርዝ</button>
+                    <button class="btn btn-small btn-primary" id="saveRestock">አደስ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="saleModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">ሽያጭ</div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">ምርት: <span id="saleProductName"></span></label>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">የተገኙ ክምችቶች</label>
+                        <select id="batchSelect" class="batch-dropdown">
+                            <option value="">የክምችት ቀን ምረጥ</option>
+                        </select>
+                        <div id="batchInfo" class="batch-info" style="display: none;">
+                            የግዢ ዋጋ: <span id="batchCostPrice">0</span> ብር<br>
+                            የሚገኝ ብዛት: <span id="batchAvailableQuantity">0</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">የተሸጡ ብዛት *</label>
+                        <input type="number" id="saleQuantity" class="form-input" placeholder="ብዛት" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">የሽያጭ ዋጋ (በአንድ) *</label>
+                        <input type="number" id="salePrice" class="form-input" placeholder="የሽያጭ ዋጋ" min="0" step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">ትርፍ: <span id="saleProfitPreview">0</span> ብር</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-small btn-secondary" id="cancelSale">ሰርዝ</button>
+                    <button class="btn btn-small btn-primary" id="saveSale">ሽያጭ አስመዝግብ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="deleteModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">ማረጋገጫ</div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label" id="deleteMessage">እርግጠኛ ነህ/ሽ ይህን ምርት ማስወገድ ትፈልጋለህ/ሽ?</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-small btn-secondary" id="cancelDelete">ሰርዝ</button>
+                    <button class="btn btn-small btn-danger" id="confirmDelete">አዎ አስወግድ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script>
+        // LOGIN SYSTEM
+        const LOGIN_CODE = "26252625";
+        
+        class LoginSystem {
+            constructor() {
+                this.loginScreen = document.getElementById('loginScreen');
+                this.appContent = document.getElementById('appContent');
+                this.loginCodeInput = document.getElementById('loginCode');
+                this.loginBtn = document.getElementById('loginBtn');
+                this.loginError = document.getElementById('loginError');
+                
+                this.setupLoginListeners();
+                this.checkPreviousLogin();
+            }
+            
+            setupLoginListeners() {
+                this.loginBtn.addEventListener('click', () => this.attemptLogin());
+                
+                this.loginCodeInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.attemptLogin();
+                    }
+                });
+                
+                // Only allow numbers
+                this.loginCodeInput.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                    this.loginError.style.display = 'none';
+                });
+                
+                // Auto-focus on input
+                setTimeout(() => {
+                    this.loginCodeInput.focus();
+                }, 100);
+            }
+            
+            checkPreviousLogin() {
+                const isLoggedIn = sessionStorage.getItem('inventoryLoggedIn');
+                if (isLoggedIn === 'true') {
+                    this.showApp();
+                }
+            }
+            
+            attemptLogin() {
+                const enteredCode = this.loginCodeInput.value;
+                
+                if (enteredCode === LOGIN_CODE) {
+                    // Save login state
+                    sessionStorage.setItem('inventoryLoggedIn', 'true');
+                    
+                    // Hide error if shown
+                    this.loginError.style.display = 'none';
+                    
+                    // Show success message
+                    this.loginCodeInput.style.borderColor = 'var(--secondary)';
+                    
+                    // Show app
+                    setTimeout(() => {
+                        this.showApp();
+                    }, 300);
+                } else {
+                    // Show error
+                    this.loginError.style.display = 'block';
+                    this.loginCodeInput.style.borderColor = 'var(--danger)';
+                    this.loginCodeInput.value = '';
+                    this.loginCodeInput.focus();
+                    
+                    // Shake animation
+                    this.loginScreen.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        this.loginScreen.style.animation = '';
+                    }, 500);
+                }
+            }
+            
+            showApp() {
+                this.loginScreen.classList.add('hidden');
+                this.appContent.classList.remove('hidden');
+                
+                // Start the main app
+                if (typeof window.app === 'undefined') {
+                    window.app = new InventoryApp();
+                }
+            }
+            
+            logout() {
+                sessionStorage.removeItem('inventoryLoggedIn');
+                this.loginScreen.classList.remove('hidden');
+                this.appContent.classList.add('hidden');
+                this.loginCodeInput.value = '';
+                this.loginCodeInput.focus();
+            }
+        }
+
+        // Add shake animation for login error
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                20%, 40%, 60%, 80% { transform: translateX(5px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize login system
+        document.addEventListener('DOMContentLoaded', () => {
+            window.loginSystem = new LoginSystem();
+            
+            // Add logout functionality to reset button (optional)
+            document.getElementById('resetButton').addEventListener('dblclick', () => {
+                if (confirm('እርግጠኛ ነህ/ሽ ለመውጣት ትፈልጋለህ/ሽ?')) {
+                    window.loginSystem.logout();
+                }
+            });
+        });
+
+        class EthiopianDate {
+            static gregorianToEthiopian(date) {
+                const gregorianYear = date.getFullYear();
+                const gregorianMonth = date.getMonth() + 1;
+                const gregorianDay = date.getDate();
+                
+                // Calculate Julian Day Number (JDN)
+                const a = Math.floor((14 - gregorianMonth) / 12);
+                const y = gregorianYear + 4800 - a;
+                const m = gregorianMonth + 12 * a - 3;
+                
+                const jdn = gregorianDay + Math.floor((153 * m + 2) / 5) + 
+                            365 * y + Math.floor(y / 4) - Math.floor(y / 100) + 
+                            Math.floor(y / 400) - 32045;
+                
+                // JDN for Ethiopian date calculation
+                const ethJDN = jdn - 1723856;
+                const year = Math.floor((4 * ethJDN + 3) / 1461);
+                const month = Math.floor((ethJDN - Math.floor(1461 * year / 4)) / 30) + 1;
+                const day = ethJDN - Math.floor(1461 * year / 4) - 30 * (month - 1) + 1;
+                
+                // Ethiopian month names
+                const monthNames = [
+                    "መስከረም", "ጥቅምት", "ኅዳር", "ታህሳስ", 
+                    "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", 
+                    "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜ"
+                ];
+                
+                return {
+                    year: year,
+                    month: month,
+                    day: day,
+                    timestamp: date.getTime(),
+                    toString: function() {
+                        return `${this.year} ${monthNames[this.month-1]} ${this.day}`;
+                    },
+                    toGregorian: function() {
+                        return date;
+                    }
+                };
+            }
+            
+            static now() {
+                return this.gregorianToEthiopian(new Date());
+            }
+        }
+
+        class InventoryDB {
+            constructor() {
+                this.db = null;
+                this.cache = {
+                    products: null,
+                    batches: null,
+                    categories: null,
+                    sales: null,
+                    lastUpdate: 0
+                };
+                this.init();
+            }
+            
+            async init() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open('inventoryDB_batch_fixed', 5);
+                    
+                    request.onupgradeneeded = (event) => {
+                        this.db = event.target.result;
+                        
+                        if (!this.db.objectStoreNames.contains('products')) {
+                            const productsStore = this.db.createObjectStore('products', { 
+                                keyPath: 'id', 
+                                autoIncrement: true 
+                            });
+                            productsStore.createIndex('name', 'name', { unique: false });
+                            productsStore.createIndex('category', 'category', { unique: false });
+                            productsStore.createIndex('addedDateTimestamp', 'addedDateTimestamp', { unique: false });
+                            productsStore.createIndex('lastSaleTimestamp', 'lastSaleTimestamp', { unique: false });
+                            productsStore.createIndex('lastRestockTimestamp', 'lastRestockTimestamp', { unique: false });
+                        }
+                        
+                        if (!this.db.objectStoreNames.contains('batches')) {
+                            const batchesStore = this.db.createObjectStore('batches', { 
+                                keyPath: 'id', 
+                                autoIncrement: true 
+                            });
+                            batchesStore.createIndex('productId', 'productId', { unique: false });
+                            batchesStore.createIndex('dateTimestamp', 'dateTimestamp', { unique: false });
+                            batchesStore.createIndex('availableQuantity', 'availableQuantity', { unique: false });
+                        }
+                        
+                        if (!this.db.objectStoreNames.contains('sales')) {
+                            const salesStore = this.db.createObjectStore('sales', { 
+                                keyPath: 'id', 
+                                autoIncrement: true 
+                            });
+                            salesStore.createIndex('productId', 'productId', { unique: false });
+                            salesStore.createIndex('batchId', 'batchId', { unique: false });
+                            salesStore.createIndex('dateTimestamp', 'dateTimestamp', { unique: false });
+                            salesStore.createIndex('profit', 'profit', { unique: false });
+                        }
+                        
+                        if (!this.db.objectStoreNames.contains('categories')) {
+                            const categoriesStore = this.db.createObjectStore('categories', { 
+                                keyPath: 'id', 
+                                autoIncrement: true 
+                            });
+                            categoriesStore.createIndex('name', 'name', { unique: true });
+                        }
+                    };
+                    
+                    request.onsuccess = (event) => {
+                        this.db = event.target.result;
+                        resolve();
+                    };
+                    
+                    request.onerror = (event) => {
+                        reject(event.target.error);
+                    };
+                });
+            }
+            
+            clearCache() {
+                this.cache = {
+                    products: null,
+                    batches: null,
+                    categories: null,
+                    sales: null,
+                    lastUpdate: 0
+                };
+            }
+            
+            async addProduct(productData, batchData) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['products', 'batches', 'categories'], 'readwrite');
+                    const productsStore = transaction.objectStore('products');
+                    const batchesStore = transaction.objectStore('batches');
+                    const categoriesStore = transaction.objectStore('categories');
+                    
+                    // Normalize category name
+                    let normalizedCategory = 'ያልተወሰነ';
+                    if (productData.category && productData.category.trim() !== '') {
+                        normalizedCategory = this.normalizeCategoryName(productData.category.trim());
+                    }
+                    
+                    // Check if category exists (case-insensitive)
+                    const categoryRequest = categoriesStore.index('name').get(normalizedCategory);
+                    
+                    categoryRequest.onsuccess = () => {
+                        if (!categoryRequest.result) {
+                            // Add new category
+                            categoriesStore.add({ name: normalizedCategory });
+                        }
+                        
+                        productData.category = normalizedCategory;
+                        
+                        const addProductRequest = productsStore.add(productData);
+                        
+                        addProductRequest.onsuccess = (event) => {
+                            const productId = event.target.result;
+                            
+                            batchData.productId = productId;
+                            const addBatchRequest = batchesStore.add(batchData);
+                            
+                            addBatchRequest.onsuccess = () => {
+                                this.clearCache();
+                                resolve({ productId, batchId: addBatchRequest.result });
+                            };
+                            
+                            addBatchRequest.onerror = (error) => {
+                                reject(error);
+                            };
+                        };
+                        
+                        addProductRequest.onerror = (error) => {
+                            reject(error);
+                        };
+                    };
+                    
+                    categoryRequest.onerror = (error) => {
+                        reject(error);
+                    };
+                });
+            }
+            
+            normalizeCategoryName(category) {
+                // Remove extra spaces, convert to lowercase for comparison
+                return category.replace(/\s+/g, ' ').trim();
+            }
+            
+            async addBatch(batchData) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches', 'products'], 'readwrite');
+                    const batchesStore = transaction.objectStore('batches');
+                    const productsStore = transaction.objectStore('products');
+                    
+                    const addBatchRequest = batchesStore.add(batchData);
+                    
+                    addBatchRequest.onsuccess = async () => {
+                        try {
+                            const product = await new Promise((resolve, reject) => {
+                                const getRequest = productsStore.get(batchData.productId);
+                                getRequest.onsuccess = () => resolve(getRequest.result);
+                                getRequest.onerror = () => reject(getRequest.error);
+                            });
+                            
+                            product.lastRestockTimestamp = batchData.dateTimestamp;
+                            await new Promise((resolve, reject) => {
+                                const putRequest = productsStore.put(product);
+                                putRequest.onsuccess = () => resolve();
+                                putRequest.onerror = () => reject(putRequest.error);
+                            });
+                        } catch (error) {
+                        }
+                        
+                        this.clearCache();
+                        resolve(addBatchRequest.result);
+                    };
+                    
+                    addBatchRequest.onerror = () => reject(addBatchRequest.error);
+                });
+            }
+            
+            async updateBatchQuantity(batchId, quantitySold) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches'], 'readwrite');
+                    const store = transaction.objectStore('batches');
+                    const request = store.get(batchId);
+                    
+                    request.onsuccess = () => {
+                        const batch = request.result;
+                        batch.availableQuantity -= quantitySold;
+                        
+                        const updateRequest = store.put(batch);
+                        updateRequest.onsuccess = () => {
+                            this.clearCache();
+                            resolve(batch);
+                        };
+                        updateRequest.onerror = () => reject(updateRequest.error);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async addSale(saleData) {
+                return new Promise(async (resolve, reject) => {
+                    const transaction = this.db.transaction(['sales', 'products'], 'readwrite');
+                    const salesStore = transaction.objectStore('sales');
+                    const productsStore = transaction.objectStore('products');
+                    
+                    const addSaleRequest = salesStore.add(saleData);
+                    
+                    addSaleRequest.onsuccess = async () => {
+                        try {
+                            const product = await new Promise((resolve, reject) => {
+                                const getRequest = productsStore.get(saleData.productId);
+                                getRequest.onsuccess = () => resolve(getRequest.result);
+                                getRequest.onerror = () => reject(getRequest.error);
+                            });
+                            
+                            product.lastSaleTimestamp = saleData.dateTimestamp;
+                            await new Promise((resolve, reject) => {
+                                const putRequest = productsStore.put(product);
+                                putRequest.onsuccess = () => resolve();
+                                putRequest.onerror = () => reject(putRequest.error);
+                            });
+                        } catch (error) {
+                        }
+                        
+                        this.clearCache();
+                        resolve(addSaleRequest.result);
+                    };
+                    
+                    addSaleRequest.onerror = () => reject(addSaleRequest.error);
+                });
+            }
+            
+            async getAllProducts() {
+                if (this.cache.products && Date.now() - this.cache.lastUpdate < 5000) {
+                    return this.cache.products;
+                }
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['products'], 'readonly');
+                    const store = transaction.objectStore('products');
+                    const request = store.getAll();
+                    
+                    request.onsuccess = () => {
+                        this.cache.products = request.result;
+                        this.cache.lastUpdate = Date.now();
+                        resolve(request.result);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getBatchesByProduct(productId) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches'], 'readonly');
+                    const store = transaction.objectStore('batches');
+                    const index = store.index('productId');
+                    const request = index.getAll(productId);
+                    
+                    request.onsuccess = () => {
+                        const batches = request.result.sort((a, b) => a.dateTimestamp - b.dateTimestamp);
+                        resolve(batches);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getBatch(batchId) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches'], 'readonly');
+                    const store = transaction.objectStore('batches');
+                    const request = store.get(batchId);
+                    
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getAllCategories() {
+                if (this.cache.categories && Date.now() - this.cache.lastUpdate < 5000) {
+                    return this.cache.categories;
+                }
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['categories'], 'readonly');
+                    const store = transaction.objectStore('categories');
+                    const request = store.getAll();
+                    
+                    request.onsuccess = () => {
+                        const categories = [...new Set(request.result.map(c => c.name))].sort();
+                        this.cache.categories = categories;
+                        resolve(categories);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getAllBatches() {
+                if (this.cache.batches && Date.now() - this.cache.lastUpdate < 5000) {
+                    return this.cache.batches;
+                }
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches'], 'readonly');
+                    const store = transaction.objectStore('batches');
+                    const request = store.getAll();
+                    
+                    request.onsuccess = () => {
+                        this.cache.batches = request.result;
+                        resolve(request.result);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getAllSales() {
+                if (this.cache.sales && Date.now() - this.cache.lastUpdate < 5000) {
+                    return this.cache.sales;
+                }
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sales'], 'readonly');
+                    const store = transaction.objectStore('sales');
+                    const request = store.getAll();
+                    
+                    request.onsuccess = () => {
+                        this.cache.sales = request.result;
+                        resolve(request.result);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getSalesByProduct(productId) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sales'], 'readonly');
+                    const store = transaction.objectStore('sales');
+                    const index = store.index('productId');
+                    const request = index.getAll(productId);
+                    
+                    request.onsuccess = () => {
+                        const sales = request.result.sort((a, b) => b.dateTimestamp - a.dateTimestamp);
+                        resolve(sales);
+                    };
+                    
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getProfitSales() {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sales'], 'readonly');
+                    const store = transaction.objectStore('sales');
+                    const index = store.index('profit');
+                    const request = index.getAll(IDBKeyRange.lowerBound(0.01));
+                    
+                    request.onsuccess = () => {
+                        resolve(request.result);
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getLossSales() {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sales'], 'readonly');
+                    const store = transaction.objectStore('sales');
+                    const index = store.index('profit');
+                    const request = index.getAll(IDBKeyRange.upperBound(-0.01));
+                    
+                    request.onsuccess = () => {
+                        resolve(request.result);
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async getSalesWithinTimeframe(cutoffTimestamp) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sales'], 'readonly');
+                    const store = transaction.objectStore('sales');
+                    const index = store.index('dateTimestamp');
+                    const request = index.getAll(IDBKeyRange.lowerBound(cutoffTimestamp));
+                    
+                    request.onsuccess = () => {
+                        resolve(request.result);
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async searchProductsByName(searchTerm) {
+                const allProducts = await this.getAllProducts();
+                const searchLower = searchTerm.toLowerCase().trim();
+                
+                if (!searchLower) return allProducts;
+                
+                return allProducts.filter(product => {
+                    return product.name.toLowerCase().includes(searchLower);
+                });
+            }
+            
+            async searchProductsByCategory(category) {
+                const allProducts = await this.getAllProducts();
+                
+                if (!category) return allProducts;
+                
+                return allProducts.filter(product => {
+                    return product.category === category;
+                });
+            }
+            
+            async filterProductsByTime(timeFilterDays) {
+                const allProducts = await this.getAllProducts();
+                
+                if (!timeFilterDays) return allProducts;
+                
+                const cutoffDate = new Date(Date.now() - (timeFilterDays * 24 * 60 * 60 * 1000));
+                const cutoffTimestamp = cutoffDate.getTime();
+                
+                const batchesWithinTimeframe = await new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches'], 'readonly');
+                    const store = transaction.objectStore('batches');
+                    const index = store.index('dateTimestamp');
+                    const request = index.getAll(IDBKeyRange.lowerBound(cutoffTimestamp));
+                    
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+                
+                const salesWithinTimeframe = await this.getSalesWithinTimeframe(cutoffTimestamp);
+                
+                const productIdsWithActivity = new Set();
+                
+                allProducts.forEach(product => {
+                    if (product.addedDateTimestamp >= cutoffTimestamp) {
+                        productIdsWithActivity.add(product.id);
+                    }
+                });
+                
+                batchesWithinTimeframe.forEach(batch => {
+                    productIdsWithActivity.add(batch.productId);
+                });
+                
+                salesWithinTimeframe.forEach(sale => {
+                    productIdsWithActivity.add(sale.productId);
+                });
+                
+                return allProducts.filter(product => {
+                    return productIdsWithActivity.has(product.id);
+                });
+            }
+            
+            async deleteBatch(batchId) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['batches'], 'readwrite');
+                    const store = transaction.objectStore('batches');
+                    const request = store.delete(batchId);
+                    
+                    request.onsuccess = () => {
+                        this.clearCache();
+                        resolve();
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async deleteSale(saleId) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['sales'], 'readwrite');
+                    const store = transaction.objectStore('sales');
+                    const request = store.delete(saleId);
+                    
+                    request.onsuccess = () => {
+                        this.clearCache();
+                        resolve();
+                    };
+                    request.onerror = () => reject(request.error);
+                });
+            }
+            
+            async deleteProduct(id) {
+                return new Promise((resolve, reject) => {
+                    const transaction = this.db.transaction(['products', 'batches', 'sales'], 'readwrite');
+                    const productsStore = transaction.objectStore('products');
+                    const batchesStore = transaction.objectStore('batches');
+                    const salesStore = transaction.objectStore('sales');
+                    
+                    const deleteProduct = productsStore.delete(id);
+                    
+                    const batchesIndex = batchesStore.index('productId');
+                    const batchesRequest = batchesIndex.openCursor(IDBKeyRange.only(id));
+                    
+                    batchesRequest.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            cursor.delete();
+                            cursor.continue();
+                        }
+                    };
+                    
+                    const salesIndex = salesStore.index('productId');
+                    const salesRequest = salesIndex.openCursor(IDBKeyRange.only(id));
+                    
+                    salesRequest.onsuccess = (event) => {
+                        const cursor = event.target.result;
+                        if (cursor) {
+                            cursor.delete();
+                            cursor.continue();
+                        }
+                    };
+                    
+                    deleteProduct.onsuccess = () => {
+                        this.clearCache();
+                        resolve();
+                    };
+                    deleteProduct.onerror = () => reject(deleteProduct.error);
+                });
+            }
+        }
+
+        class InventoryApp {
+            constructor() {
+                this.db = new InventoryDB();
+                this.currentProduct = null;
+                this.products = [];
+                this.categories = [];
+                this.currentBatches = [];
+                this.itemToDelete = null;
+                
+                this.currentCategoryFilter = '';
+                this.currentTimeFilter = '';
+                this.currentSearchTerm = '';
+                this.showOnlyLowStock = false;
+                this.currentFilterBarFilter = 'wholeProduct';
+                this.currentSummaryView = 'none';
+                
+                this.renderDebounce = null;
+                this.isFiltering = false;
+                
+                this.init();
+            }
+            
+            async init() {
+                await this.db.init();
+                await this.loadData();
+                this.setupEventListeners();
+                this.updateCategoryDropdown();
+                this.updateFilterButtons();
+                this.updateSummaryBar();
+            }
+            
+            async loadData() {
+                try {
+                    const [products, categories] = await Promise.all([
+                        this.db.getAllProducts(),
+                        this.db.getAllCategories()
+                    ]);
+                    
+                    products.sort((a, b) => {
+                        return b.id - a.id;
+                    });
+                    
+                    this.products = products;
+                    this.categories = categories;
+                    
+                    await this.applyCurrentFilters();
+                    this.updateCategoryDropdown();
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    this.showToast('ውሂብ ለመጫን ስህተት ተከስቷል', 'error');
+                }
+            }
+            
+            async applyCurrentFilters() {
+                if (this.isFiltering) return;
+                this.isFiltering = true;
+                
+                try {
+                    if (this.renderDebounce) {
+                        clearTimeout(this.renderDebounce);
+                    }
+                    
+                    if (this.currentSummaryView === 'profit') {
+                        await this.showProfitHistory();
+                        this.isFiltering = false;
+                        this.updateDynamicSummaryBar();
+                        return;
+                    }
+                    
+                    if (this.currentSummaryView === 'loss') {
+                        await this.showLossHistory();
+                        this.isFiltering = false;
+                        this.updateDynamicSummaryBar();
+                        return;
+                    }
+                    
+                    if (this.currentSummaryView === 'lowstock') {
+                        this.showOnlyLowStock = true;
+                    } else if (this.currentSummaryView === 'wholeproduct') {
+                        this.showOnlyLowStock = false;
+                    }
+                    
+                    let filteredProducts = [...this.products];
+                    
+                    if (this.currentSearchTerm) {
+                        filteredProducts = await this.db.searchProductsByName(this.currentSearchTerm);
+                    }
+                    
+                    if (this.currentCategoryFilter) {
+                        filteredProducts = filteredProducts.filter(product => 
+                            product.category === this.currentCategoryFilter
+                        );
+                    }
+                    
+                    if (this.currentTimeFilter) {
+                        const days = parseInt(this.currentTimeFilter);
+                        filteredProducts = await this.db.filterProductsByTime(days);
+                        
+                        if (this.currentCategoryFilter) {
+                            filteredProducts = filteredProducts.filter(product => 
+                                product.category === this.currentCategoryFilter
+                            );
+                        }
+                    }
+                    
+                    if (this.showOnlyLowStock) {
+                        const productsWithLowStock = await Promise.all(
+                            filteredProducts.map(async (product) => {
+                                const batches = await this.db.getBatchesByProduct(product.id);
+                                const totalQuantity = batches.reduce((sum, batch) => sum + batch.availableQuantity, 0);
+                                return { product, totalQuantity };
+                            })
+                        );
+                        
+                        filteredProducts = productsWithLowStock
+                            .filter(({ totalQuantity }) => totalQuantity < 50 && totalQuantity > 0)
+                            .map(({ product }) => product);
+                    }
+                    
+                    if (this.currentFilterBarFilter === 'sales') {
+                        await this.showSalesHistory();
+                        this.isFiltering = false;
+                        this.updateDynamicSummaryBar();
+                        return;
+                    }
+                    else if (this.currentFilterBarFilter === 'stock') {
+                        await this.showStockHistory();
+                        this.isFiltering = false;
+                        this.updateDynamicSummaryBar();
+                        return;
+                    }
+                    else if (this.currentFilterBarFilter === 'soldout') {
+                        const productsWithStock = await Promise.all(
+                            filteredProducts.map(async (product) => {
+                                const batches = await this.db.getBatchesByProduct(product.id);
+                                const totalQuantity = batches.reduce((sum, batch) => sum + batch.availableQuantity, 0);
+                                return { product, totalQuantity };
+                            })
+                        );
+                        
+                        filteredProducts = productsWithStock
+                            .filter(({ totalQuantity }) => totalQuantity === 0)
+                            .map(({ product }) => product);
+                    }
+                    
+                    const productsWithDetails = await Promise.all(
+                        filteredProducts.map(async (product) => {
+                            const batches = await this.db.getBatchesByProduct(product.id);
+                            const totalQuantity = batches.reduce((sum, batch) => sum + batch.availableQuantity, 0);
+                            const sales = await this.db.getSalesByProduct(product.id);
+                            
+                            let totalProfit = 0;
+                            if (this.currentTimeFilter) {
+                                const days = parseInt(this.currentTimeFilter);
+                                const cutoffTimestamp = Date.now() - (days * 24 * 60 * 60 * 1000);
+                                const filteredSales = sales.filter(sale => sale.dateTimestamp >= cutoffTimestamp);
+                                totalProfit = filteredSales.reduce((sum, sale) => {
+                                    const profit = Number(parseFloat(sale.profit).toFixed(2));
+                                    return sum + profit;
+                                }, 0);
+                            } else {
+                                totalProfit = sales.reduce((sum, sale) => {
+                                    const profit = Number(parseFloat(sale.profit).toFixed(2));
+                                    return sum + profit;
+                                }, 0);
+                            }
+                            
+                            return {
+                                product,
+                                batches,
+                                totalQuantity,
+                                totalProfit,
+                                isSoldOut: totalQuantity === 0,
+                                sales
+                            };
+                        })
+                    );
+                    
+                    productsWithDetails.sort((a, b) => {
+                        if (a.isSoldOut && !b.isSoldOut) return 1;
+                        if (!a.isSoldOut && b.isSoldOut) return -1;
+                        return b.product.id - a.product.id;
+                    });
+                    
+                    this.renderDebounce = setTimeout(() => {
+                        this.renderProducts(productsWithDetails);
+                        this.updateDynamicSummaryBar(productsWithDetails);
+                        this.isFiltering = false;
+                    }, 50);
+                    
+                } catch (error) {
+                    console.error('Error filtering products:', error);
+                    this.isFiltering = false;
+                }
+            }
+            
+            async updateDynamicSummaryBar(filteredProductsWithDetails = null) {
+                if (filteredProductsWithDetails) {
+                    // Calculate summary from filtered products
+                    let totalProfit = 0;
+                    let totalLoss = 0;
+                    let lowStockCount = 0;
+                    let totalProductCount = filteredProductsWithDetails.length;
+                    
+                    for (const { totalProfit: profit, totalQuantity, sales } of filteredProductsWithDetails) {
+                        if (profit > 0) {
+                            totalProfit += profit;
+                        } else if (profit < 0) {
+                            totalLoss += Math.abs(profit);
+                        }
+                        
+                        if (totalQuantity < 50 && totalQuantity > 0) {
+                            lowStockCount++;
+                        }
+                    }
+                    
+                    // Update summary bar with filtered data
+                    const formatNumber = (num) => {
+                        const roundedNum = Number(parseFloat(num).toFixed(2));
+                        return roundedNum.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    };
+                    
+                    document.getElementById('summaryProfit').textContent = formatNumber(totalProfit) + ' ብር';
+                    document.getElementById('summaryLoss').textContent = formatNumber(totalLoss) + ' ብር';
+                    document.getElementById('summaryLowStock').textContent = lowStockCount;
+                    document.getElementById('summaryTotal').textContent = totalProductCount;
+                } else {
+                    // Fallback to overall summary
+                    this.updateSummaryBar();
+                }
+                
+                const summaryItems = document.querySelectorAll('.summary-item');
+                summaryItems.forEach(item => item.classList.remove('active'));
+                
+                if (this.currentSummaryView === 'profit') {
+                    document.getElementById('summaryProfitItem').classList.add('active');
+                } else if (this.currentSummaryView === 'loss') {
+                    document.getElementById('summaryLossItem').classList.add('active');
+                } else if (this.currentSummaryView === 'lowstock') {
+                    document.getElementById('summaryLowStockItem').classList.add('active');
+                } else if (this.currentSummaryView === 'wholeproduct') {
+                    document.getElementById('summaryTotalItem').classList.add('active');
+                }
+            }
+            
+            updateSummaryBar() {
+                this.calculateSummaryStats().then(stats => {
+                    const formatNumber = (num) => {
+                        const roundedNum = Number(parseFloat(num).toFixed(2));
+                        return roundedNum.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    };
+                    
+                    document.getElementById('summaryProfit').textContent = formatNumber(stats.totalProfit) + ' ብር';
+                    document.getElementById('summaryLoss').textContent = formatNumber(stats.totalLoss) + ' ብር';
+                    document.getElementById('summaryLowStock').textContent = stats.lowStockCount;
+                    document.getElementById('summaryTotal').textContent = stats.totalProductCount;
+                    
+                    const summaryItems = document.querySelectorAll('.summary-item');
+                    summaryItems.forEach(item => item.classList.remove('active'));
+                    
+                    if (this.currentSummaryView === 'profit') {
+                        document.getElementById('summaryProfitItem').classList.add('active');
+                    } else if (this.currentSummaryView === 'loss') {
+                        document.getElementById('summaryLossItem').classList.add('active');
+                    } else if (this.currentSummaryView === 'lowstock') {
+                        document.getElementById('summaryLowStockItem').classList.add('active');
+                    } else if (this.currentSummaryView === 'wholeproduct') {
+                        document.getElementById('summaryTotalItem').classList.add('active');
+                    }
+                });
+            }
+            
+            async calculateSummaryStats() {
+                const allProducts = await this.db.getAllProducts();
+                const allSales = await this.db.getAllSales();
+                
+                let totalProfit = 0;
+                let totalLoss = 0;
+                let lowStockCount = 0;
+                
+                for (const product of allProducts) {
+                    const batches = await this.db.getBatchesByProduct(product.id);
+                    const totalQuantity = batches.reduce((sum, batch) => sum + batch.availableQuantity, 0);
+                    
+                    if (totalQuantity < 50 && totalQuantity > 0) {
+                        lowStockCount++;
+                    }
+                }
+                
+                allSales.forEach(sale => {
+                    const profit = Number(parseFloat(sale.profit).toFixed(2));
+                    if (profit >= 0) {
+                        totalProfit += profit;
+                    } else {
+                        totalLoss += Math.abs(profit);
+                    }
+                });
+                
+                return {
+                    totalProfit,
+                    totalLoss,
+                    lowStockCount,
+                    totalProductCount: allProducts.length
+                };
+            }
+            
+            updateCategoryDropdown() {
+                const categoryList = document.getElementById('categoryList');
+                categoryList.innerHTML = '';
+                
+                this.categories.forEach(category => {
+                    const dropdownItem = document.createElement('div');
+                    dropdownItem.className = 'dropdown-item';
+                    dropdownItem.dataset.category = category;
+                    dropdownItem.textContent = category;
+                    categoryList.appendChild(dropdownItem);
+                });
+                
+                this.updateFilterButtons();
+            }
+            
+            updateFilterButtons() {
+                const categoryBtn = document.getElementById('categoryFilterBtn');
+                const timeBtn = document.getElementById('timeFilterBtn');
+                const categoryText = document.getElementById('categoryFilterText');
+                const timeText = document.getElementById('timeFilterText');
+                
+                categoryBtn.classList.toggle('active', this.currentCategoryFilter !== '');
+                timeBtn.classList.toggle('active', this.currentTimeFilter !== '');
+                
+                categoryText.textContent = this.currentCategoryFilter ? this.currentCategoryFilter : 'ምድብ';
+                timeText.textContent = this.getTimeFilterText();
+                
+                const filteringItems = document.querySelectorAll('.filtering-item');
+                filteringItems.forEach(item => item.classList.remove('active'));
+                
+                const activeFilterButton = document.getElementById(`filter${this.capitalizeFirst(this.currentFilterBarFilter)}Btn`);
+                if (activeFilterButton) {
+                    activeFilterButton.classList.add('active');
+                }
+            }
+            
+            capitalizeFirst(string) {
+                return string.charAt(0).toUpperCase() + string.slice(1);
+            }
+            
+            getTimeFilterText() {
+                const timeMap = {
+                    '1': '1 ቀን',
+                    '7': '1 ሳምንት',
+                    '14': '2 ሳምንት',
+                    '21': '3 ሳምንት',
+                    '30': '1 ወር',
+                    '90': '3 ወራት',
+                    '180': '6 ወራት'
+                };
+                return this.currentTimeFilter ? timeMap[this.currentTimeFilter] : 'ጊዜ';
+            }
+            
+            renderProducts(productsWithDetails) {
+                const container = document.getElementById('productsList');
+                const historyViews = document.querySelectorAll('.history-view');
+                
+                historyViews.forEach(view => view.classList.remove('active'));
+                container.style.display = 'block';
+                
+                if (productsWithDetails.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-box-open"></i>
+                            <div>ምንም ምርት አልተገኘም</div>
+                            <div style="margin-top: 10px; font-size: 14px;">
+                                ${this.currentSearchTerm || this.currentCategoryFilter || this.currentTimeFilter || this.currentSummaryView !== 'none' || this.currentFilterBarFilter !== 'wholeProduct' ? 
+                                    'በዚህ ፍለጋ ምንም የለም. ሌላ ይፈልጉ ወይም ማጣሪያ ያጽዱ' : 
+                                    'ምርት ለመጨመር ከላይ ያለውን አዝራር ይጫኑ'}
+                            </div>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const fragment = document.createDocumentFragment();
+                
+                productsWithDetails.forEach(({ product, batches, totalQuantity, totalProfit, isSoldOut }) => {
+                    const isLowStock = totalQuantity < 50 && totalQuantity > 0;
+                    
+                    const productElement = document.createElement('div');
+                    productElement.className = `product-item ${isLowStock ? 'low-stock' : ''} ${isSoldOut ? 'sold-out' : ''}`;
+                    
+                    const formatProfit = (profit) => {
+                        const roundedProfit = Number(parseFloat(profit).toFixed(2));
+                        return roundedProfit.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    };
+                    
+                    productElement.innerHTML = `
+                        ${isLowStock ? '<div class="low-stock-indicator"></div>' : ''}
+                        ${isSoldOut ? '<div class="sold-out-label">የተሸጠ</div>' : ''}
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-details">
+                            <span class="product-category">${product.category}</span>
+                            <span class="product-quantity">ብዛት: ${totalQuantity}</span>
+                        </div>
+                        ${totalProfit > 0 ? `<div class="product-total-profit">ጠቅላላ ትርፍ: ${formatProfit(totalProfit)} ብር</div>` : ''}
+                        <div class="history-section">
+                            <div class="history-title" onclick="app.toggleHistory(${product.id})">
+                                <div class="history-title-text">
+                                    <span>የዚህ እቃ ክምችት እና ሽያጭ</span>
+                                    <span class="dropdown-icon" id="dropdown-icon-${product.id}">▼</span>
+                                </div>
+                            </div>
+                            <div class="history-container" id="history-${product.id}"></div>
+                        </div>
+                        <div class="product-actions">
+                            <button class="btn btn-small btn-secondary restock-btn" data-id="${product.id}">
+                                <i class="fas fa-truck-loading"></i> ክምችት
+                            </button>
+                            <button class="btn btn-small btn-primary sale-btn" data-id="${product.id}" ${isSoldOut ? 'disabled style="opacity:0.5"' : ''}>
+                                <i class="fas fa-cash-register"></i> ሽያጭ
+                            </button>
+                            <button class="btn btn-small btn-danger delete-product-btn" data-id="${product.id}">
+                                <i class="fas fa-trash"></i> አስወግድ
+                            </button>
+                        </div>
+                    `;
+                    
+                    fragment.appendChild(productElement);
+                });
+                
+                container.innerHTML = '';
+                container.appendChild(fragment);
+                
+                this.attachEventListeners();
+            }
+            
+            async showProfitHistory() {
+                const container = document.getElementById('productsList');
+                const profitView = document.getElementById('profitHistoryView');
+                const historyViews = document.querySelectorAll('.history-view');
+                
+                historyViews.forEach(view => view.classList.remove('active'));
+                container.style.display = 'none';
+                profitView.classList.add('active');
+                
+                let profitableSales = await this.db.getProfitSales();
+                profitableSales.sort((a, b) => b.dateTimestamp - a.dateTimestamp);
+                
+                const profitList = document.getElementById('profitHistoryList');
+                
+                if (this.currentTimeFilter) {
+                    const days = parseInt(this.currentTimeFilter);
+                    const cutoffTimestamp = Date.now() - (days * 24 * 60 * 60 * 1000);
+                    profitableSales = profitableSales.filter(sale => sale.dateTimestamp >= cutoffTimestamp);
+                }
+                
+                if (profitableSales.length === 0) {
+                    profitList.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><div>ምንም የትርፍ ታሪክ የለም</div></div>';
+                    return;
+                }
+                
+                let html = '';
+                
+                for (const sale of profitableSales) {
+                    const product = this.products.find(p => p.id === sale.productId);
+                    const productName = product ? product.name : 'ያልታወቀ ምርት';
+                    
+                    html += `
+                        <div class="history-view-item">
+                            <div class="history-view-date">${sale.date}</div>
+                            <div class="history-view-details">
+                                <span>ምርት: ${productName}</span>
+                                <span>ብዛት: ${sale.quantity}</span>
+                            </div>
+                            <div class="history-view-details">
+                                <span>የሽያጭ ዋጋ: ${sale.sellingPrice.toFixed(2)} ብር</span>
+                                <span class="history-view-profit">ትርፍ: ${Number(parseFloat(sale.profit).toFixed(2)).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ብር</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                profitList.innerHTML = html;
+            }
+            
+            async showLossHistory() {
+                const container = document.getElementById('productsList');
+                const lossView = document.getElementById('lossHistoryView');
+                const historyViews = document.querySelectorAll('.history-view');
+                
+                historyViews.forEach(view => view.classList.remove('active'));
+                container.style.display = 'none';
+                lossView.classList.add('active');
+                
+                let lossSales = await this.db.getLossSales();
+                lossSales.sort((a, b) => b.dateTimestamp - a.dateTimestamp);
+                
+                const lossList = document.getElementById('lossHistoryList');
+                
+                if (this.currentTimeFilter) {
+                    const days = parseInt(this.currentTimeFilter);
+                    const cutoffTimestamp = Date.now() - (days * 24 * 60 * 60 * 1000);
+                    lossSales = lossSales.filter(sale => sale.dateTimestamp >= cutoffTimestamp);
+                }
+                
+                if (lossSales.length === 0) {
+                    lossList.innerHTML = '<div class="empty-state"><i class="fas fa-chart-line"></i><div>ምንም የኪሳራ ታሪክ የለም</div></div>';
+                    return;
+                }
+                
+                let html = '';
+                
+                for (const sale of lossSales) {
+                    const product = this.products.find(p => p.id === sale.productId);
+                    const productName = product ? product.name : 'ያልታወቀ ምርት';
+                    
+                    html += `
+                        <div class="history-view-item">
+                            <div class="history-view-date">${sale.date}</div>
+                            <div class="history-view-details">
+                                <span>ምርት: ${productName}</span>
+                                <span>ብዛት: ${sale.quantity}</span>
+                            </div>
+                            <div class="history-view-details">
+                                <span>የሽያጭ ዋጋ: ${sale.sellingPrice.toFixed(2)} ብር</span>
+                                <span class="history-view-loss">ኪሳራ: ${Number(parseFloat(Math.abs(sale.profit)).toFixed(2)).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ብር</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                lossList.innerHTML = html;
+            }
+            
+            async showSalesHistory() {
+                const container = document.getElementById('productsList');
+                const salesView = document.getElementById('salesHistoryView');
+                const historyViews = document.querySelectorAll('.history-view');
+                
+                historyViews.forEach(view => view.classList.remove('active'));
+                container.style.display = 'none';
+                salesView.classList.add('active');
+                
+                let allSales = await this.db.getAllSales();
+                allSales.sort((a, b) => b.dateTimestamp - a.dateTimestamp);
+                
+                const salesList = document.getElementById('salesHistoryList');
+                
+                if (this.currentTimeFilter) {
+                    const days = parseInt(this.currentTimeFilter);
+                    const cutoffTimestamp = Date.now() - (days * 24 * 60 * 60 * 1000);
+                    allSales = allSales.filter(sale => sale.dateTimestamp >= cutoffTimestamp);
+                }
+                
+                if (allSales.length === 0) {
+                    salesList.innerHTML = '<div class="empty-state"><i class="fas fa-shopping-cart"></i><div>ምንም ሽያጭ ታሪክ የለም</div></div>';
+                    return;
+                }
+                
+                let html = '';
+                
+                for (const sale of allSales) {
+                    const product = this.products.find(p => p.id === sale.productId);
+                    const productName = product ? product.name : 'ያልታወቀ ምርት';
+                    const profit = Number(parseFloat(sale.profit).toFixed(2));
+                    
+                    html += `
+                        <div class="history-view-item">
+                            <div class="history-view-date">${sale.date}</div>
+                            <div class="history-view-details">
+                                <span>ምርት: ${productName}</span>
+                                <span>ብዛት: ${sale.quantity}</span>
+                            </div>
+                            <div class="history-view-details">
+                                <span>የሽያጭ ዋጋ: ${sale.sellingPrice.toFixed(2)} ብር</span>
+                                ${profit >= 0 ? 
+                                    `<span class="history-view-profit">ትርፍ: ${profit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ብር</span>` :
+                                    `<span class="history-view-loss">ኪሳራ: ${Math.abs(profit).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ብር</span>`
+                                }
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                salesList.innerHTML = html;
+            }
+            
+            async showStockHistory() {
+                const container = document.getElementById('productsList');
+                const stockView = document.getElementById('stockHistoryView');
+                const historyViews = document.querySelectorAll('.history-view');
+                
+                historyViews.forEach(view => view.classList.remove('active'));
+                container.style.display = 'none';
+                stockView.classList.add('active');
+                
+                let allBatches = await this.db.getAllBatches();
+                allBatches.sort((a, b) => b.dateTimestamp - a.dateTimestamp);
+                
+                const stockList = document.getElementById('stockHistoryList');
+                
+                if (this.currentTimeFilter) {
+                    const days = parseInt(this.currentTimeFilter);
+                    const cutoffTimestamp = Date.now() - (days * 24 * 60 * 60 * 1000);
+                    allBatches = allBatches.filter(batch => batch.dateTimestamp >= cutoffTimestamp);
+                }
+                
+                if (allBatches.length === 0) {
+                    stockList.innerHTML = '<div class="empty-state"><i class="fas fa-boxes"></i><div>ምንም ክምችት ታሪክ የለም</div></div>';
+                    return;
+                }
+                
+                let html = '';
+                
+                for (const batch of allBatches) {
+                    const product = this.products.find(p => p.id === batch.productId);
+                    const productName = product ? product.name : 'ያልታወቀ ምርት';
+                    const batchType = batch.type === 'initial' ? 'መጀመሪያ ክምችት' : `ክምችት #${batch.batchNumber}`;
+                    
+                    html += `
+                        <div class="history-view-item">
+                            <div class="history-view-date">${batch.date}</div>
+                            <div class="history-view-details">
+                                <span>ምርት: ${productName}</span>
+                                <span>ብዛት: ${batch.initialQuantity}</span>
+                            </div>
+                            <div class="history-view-details">
+                                <span>የግዢ ዋጋ: ${batch.costPrice.toFixed(2)} ብር</span>
+                                <span>${batchType}</span>
+                            </div>
+                            <div class="history-view-details">
+                                <span>የሚገኝ ብዛት: ${batch.availableQuantity}</span>
+                                <span>ጠቅላላ ዋጋ: ${(batch.initialQuantity * batch.costPrice).toFixed(2)} ብር</span>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                stockList.innerHTML = html;
+            }
+            
+            hideHistoryViews() {
+                const historyViews = document.querySelectorAll('.history-view');
+                historyViews.forEach(view => view.classList.remove('active'));
+                
+                const container = document.getElementById('productsList');
+                container.style.display = 'block';
+                
+                this.currentSummaryView = 'none';
+                this.currentFilterBarFilter = 'wholeProduct';
+                this.updateFilterButtons();
+                this.updateSummaryBar();
+                this.applyCurrentFilters();
+            }
+            
+            attachEventListeners() {
+                const productsList = document.getElementById('productsList');
+                if (!productsList) return;
+                
+                productsList.addEventListener('click', (e) => {
+                    const restockBtn = e.target.closest('.restock-btn');
+                    const saleBtn = e.target.closest('.sale-btn');
+                    const deleteBtn = e.target.closest('.delete-product-btn');
+                    
+                    if (restockBtn) {
+                        const id = parseInt(restockBtn.dataset.id);
+                        this.openRestockModal(id);
+                    } else if (saleBtn && !saleBtn.disabled) {
+                        const id = parseInt(saleBtn.dataset.id);
+                        this.openSaleModal(id);
+                    } else if (deleteBtn) {
+                        const id = parseInt(deleteBtn.dataset.id);
+                        this.openDeleteModal(id);
+                    }
+                });
+            }
+            
+            async toggleHistory(productId) {
+                const historyContainer = document.getElementById(`history-${productId}`);
+                const dropdownIcon = document.getElementById(`dropdown-icon-${productId}`);
+                
+                if (historyContainer.classList.contains('expanded')) {
+                    historyContainer.classList.remove('expanded');
+                    dropdownIcon.textContent = '▼';
+                } else {
+                    const [batches, sales] = await Promise.all([
+                        this.db.getBatchesByProduct(productId),
+                        this.db.getSalesByProduct(productId)
+                    ]);
+                    
+                    let historyHTML = '';
+                    
+                    const allHistory = [];
+                    
+                    batches.forEach(batch => {
+                        allHistory.push({
+                            type: 'batch',
+                            data: batch,
+                            timestamp: batch.dateTimestamp
+                        });
+                    });
+                    
+                    sales.forEach(sale => {
+                        allHistory.push({
+                            type: 'sale',
+                            data: sale,
+                            timestamp: sale.dateTimestamp
+                        });
+                    });
+                    
+                    allHistory.sort((a, b) => b.timestamp - a.timestamp);
+                    
+                    allHistory.forEach(item => {
+                        if (item.type === 'batch') {
+                            const batch = item.data;
+                            const type = batch.batchNumber === 1 ? 'መጀመሪያ ክምችት' : `ክምችት #${batch.batchNumber}`;
+                            historyHTML += `
+                                <div class="history-item">
+                                    <button class="delete-history-btn" onclick="app.deleteHistoryItem('batch', ${batch.id}, ${productId})" title="Delete">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <div class="history-type restock">${type}</div>
+                                    <div>ብዛት: ${batch.initialQuantity}, የግዢ ዋጋ: ${batch.costPrice.toFixed(2)} ብር</div>
+                                    <div>የተጨመረበት ቀን: ${batch.date}</div>
+                                    <div class="history-details">
+                                        <span>የሚገኝ ብዛት: ${batch.availableQuantity}</span>
+                                    </div>
+                                </div>
+                            `;
+                        } else {
+                            const sale = item.data;
+                            historyHTML += `
+                                <div class="history-item">
+                                    <button class="delete-history-btn" onclick="app.deleteHistoryItem('sale', ${sale.id}, ${productId})" title="Delete">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <div class="history-type sale">ሽያጭ</div>
+                                    <div>ብዛት: ${sale.quantity}, የሽያጭ ዋጋ: ${sale.sellingPrice.toFixed(2)} ብር</div>
+                                    <div class="history-profit">ትርፍ: ${Number(parseFloat(sale.profit).toFixed(2)).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ብር</div>
+                                    <div class="history-details">
+                                        <span class="history-date">${sale.date}</span>
+                                        <span>ክምችት #${sale.batchNumber}</span>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                    
+                    if (allHistory.length === 0) {
+                        historyHTML = '<div style="text-align: center; color: var(--gray); padding: 20px;">ታሪክ የለም</div>';
+                    }
+                    
+                    historyContainer.innerHTML = historyHTML;
+                    historyContainer.classList.add('expanded');
+                    dropdownIcon.textContent = '▲';
+                }
+            }
+            
+            async deleteHistoryItem(type, id, productId) {
+                if (confirm('እርግጠኛ ነህ/ሽ ይህን ታሪክ ማስወገድ ትፈልጋለህ/ሽ?')) {
+                    try {
+                        if (type === 'batch') {
+                            await this.db.deleteBatch(id);
+                        } else if (type === 'sale') {
+                            await this.db.deleteSale(id);
+                        }
+                        
+                        this.showToast('ታሪኩ ተሰርዟል');
+                        await this.toggleHistory(productId);
+                        await this.loadData();
+                    } catch (error) {
+                        console.error(error);
+                        this.showToast('ስህተት ተከስቷል', 'error');
+                    }
+                }
+            }
+            
+            setupEventListeners() {
+                document.getElementById('resetButton').addEventListener('click', () => this.resetFilters());
+                
+                document.getElementById('categoryFilterBtn').addEventListener('click', (e) => {
+                    this.toggleDropdown('categoryDropdown', e.target);
+                });
+                
+                document.getElementById('timeFilterBtn').addEventListener('click', (e) => {
+                    this.toggleDropdown('timeDropdown', e.target);
+                });
+                
+                document.getElementById('categoryDropdown').addEventListener('click', (e) => {
+                    const item = e.target.closest('.dropdown-item');
+                    if (item) {
+                        const category = item.dataset.category || '';
+                        this.setCategoryFilter(category);
+                        this.hideDropdowns();
+                    }
+                });
+                
+                document.getElementById('timeDropdown').addEventListener('click', (e) => {
+                    const item = e.target.closest('.dropdown-item');
+                    if (item) {
+                        const time = item.dataset.time;
+                        this.setTimeFilter(time);
+                        this.hideDropdowns();
+                    }
+                });
+                
+                document.getElementById('searchBtn').addEventListener('click', () => {
+                    this.currentSearchTerm = document.getElementById('searchInput').value;
+                    this.applyCurrentFilters();
+                });
+                
+                document.getElementById('searchInput').addEventListener('keyup', (e) => {
+                    if (e.key === 'Enter') {
+                        this.currentSearchTerm = e.target.value;
+                        this.applyCurrentFilters();
+                    }
+                });
+                
+                document.getElementById('clearBtn').addEventListener('click', () => {
+                    document.getElementById('searchInput').value = '';
+                    this.currentSearchTerm = '';
+                    this.applyCurrentFilters();
+                });
+                
+                document.getElementById('addProductBtn').addEventListener('click', () => {
+                    this.openAddProductModal();
+                });
+                
+                // Category input suggestions
+                const categoryInput = document.getElementById('productCategory');
+                const categorySuggestions = document.getElementById('categorySuggestions');
+                
+                categoryInput.addEventListener('focus', () => {
+                    this.showCategorySuggestions();
+                });
+                
+                categoryInput.addEventListener('input', () => {
+                    this.showCategorySuggestions();
+                });
+                
+                categoryInput.addEventListener('blur', (e) => {
+                    setTimeout(() => {
+                        if (!categorySuggestions.contains(document.activeElement)) {
+                            categorySuggestions.style.display = 'none';
+                        }
+                    }, 200);
+                });
+                
+                // Handle category suggestion clicks
+                categorySuggestions.addEventListener('click', (e) => {
+                    const suggestionItem = e.target.closest('.category-suggestion-item');
+                    if (suggestionItem) {
+                        categoryInput.value = suggestionItem.textContent;
+                        categorySuggestions.style.display = 'none';
+                        categoryInput.focus();
+                    }
+                });
+                
+                document.getElementById('saveProduct').addEventListener('click', async () => {
+                    await this.saveProduct();
+                });
+                
+                document.getElementById('cancelAdd').addEventListener('click', () => {
+                    this.closeModal('addProductModal');
+                    document.getElementById('categorySuggestions').style.display = 'none';
+                });
+                
+                document.getElementById('cancelRestock').addEventListener('click', () => {
+                    this.closeModal('restockModal');
+                });
+                
+                document.getElementById('saveRestock').addEventListener('click', async () => {
+                    await this.saveRestock();
+                });
+                
+                document.getElementById('cancelSale').addEventListener('click', () => {
+                    this.closeModal('saleModal');
+                });
+                
+                document.getElementById('saveSale').addEventListener('click', async () => {
+                    await this.saveSale();
+                });
+                
+                document.getElementById('cancelDelete').addEventListener('click', () => {
+                    this.closeModal('deleteModal');
+                    this.itemToDelete = null;
+                });
+                
+                document.getElementById('confirmDelete').addEventListener('click', async () => {
+                    await this.confirmDelete();
+                });
+                
+                document.getElementById('batchSelect').addEventListener('change', async (e) => {
+                    await this.onBatchSelect(e.target.value);
+                });
+                
+                document.getElementById('saleQuantity').addEventListener('input', () => this.calculateProfitPreview());
+                document.getElementById('salePrice').addEventListener('input', () => this.calculateProfitPreview());
+                
+                document.getElementById('summaryProfitItem').addEventListener('click', () => {
+                    if (this.currentSummaryView === 'profit') {
+                        this.hideHistoryViews();
+                    } else {
+                        this.currentSummaryView = 'profit';
+                        this.currentFilterBarFilter = 'wholeProduct';
+                        this.applyCurrentFilters();
+                    }
+                });
+                
+                document.getElementById('summaryLossItem').addEventListener('click', () => {
+                    if (this.currentSummaryView === 'loss') {
+                        this.hideHistoryViews();
+                    } else {
+                        this.currentSummaryView = 'loss';
+                        this.currentFilterBarFilter = 'wholeProduct';
+                        this.applyCurrentFilters();
+                    }
+                });
+                
+                document.getElementById('summaryLowStockItem').addEventListener('click', () => {
+                    if (this.currentSummaryView === 'lowstock') {
+                        this.hideHistoryViews();
+                    } else {
+                        this.currentSummaryView = 'lowstock';
+                        this.currentFilterBarFilter = 'wholeProduct';
+                        this.applyCurrentFilters();
+                    }
+                });
+                
+                document.getElementById('summaryTotalItem').addEventListener('click', () => {
+                    if (this.currentSummaryView === 'wholeproduct') {
+                        this.hideHistoryViews();
+                    } else {
+                        this.currentSummaryView = 'wholeproduct';
+                        this.currentFilterBarFilter = 'wholeProduct';
+                        this.applyCurrentFilters();
+                    }
+                });
+                
+                document.getElementById('filterSalesBtn').addEventListener('click', () => {
+                    this.setFilterBarFilter('sales');
+                });
+                
+                document.getElementById('filterStockBtn').addEventListener('click', () => {
+                    this.setFilterBarFilter('stock');
+                });
+                
+                document.getElementById('filterSoldOutBtn').addEventListener('click', () => {
+                    this.setFilterBarFilter('soldout');
+                });
+                
+                document.getElementById('filterWholeProductBtn').addEventListener('click', () => {
+                    this.setFilterBarFilter('wholeProduct');
+                });
+                
+                document.getElementById('backFromProfit').addEventListener('click', () => {
+                    this.hideHistoryViews();
+                });
+                
+                document.getElementById('backFromLoss').addEventListener('click', () => {
+                    this.hideHistoryViews();
+                });
+                
+                document.getElementById('backFromSales').addEventListener('click', () => {
+                    this.hideHistoryViews();
+                });
+                
+                document.getElementById('backFromStock').addEventListener('click', () => {
+                    this.hideHistoryViews();
+                });
+                
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.filter-btn') && !e.target.closest('.dropdown-menu')) {
+                        this.hideDropdowns();
+                    }
+                });
+            }
+            
+            showCategorySuggestions() {
+                const categoryInput = document.getElementById('productCategory');
+                const categorySuggestions = document.getElementById('categorySuggestions');
+                const inputValue = categoryInput.value.toLowerCase().trim();
+                
+                categorySuggestions.innerHTML = '';
+                
+                if (inputValue === '') {
+                    // Show all categories when input is empty
+                    this.categories.forEach(category => {
+                        const suggestionItem = document.createElement('div');
+                        suggestionItem.className = 'category-suggestion-item';
+                        suggestionItem.textContent = category;
+                        categorySuggestions.appendChild(suggestionItem);
+                    });
+                } else {
+                    // Filter categories based on input
+                    const filteredCategories = this.categories.filter(category => 
+                        category.toLowerCase().includes(inputValue)
+                    );
+                    
+                    if (filteredCategories.length > 0) {
+                        filteredCategories.forEach(category => {
+                            const suggestionItem = document.createElement('div');
+                            suggestionItem.className = 'category-suggestion-item';
+                            suggestionItem.textContent = category;
+                            categorySuggestions.appendChild(suggestionItem);
+                        });
+                    } else {
+                        const suggestionItem = document.createElement('div');
+                        suggestionItem.className = 'category-suggestion-item';
+                        suggestionItem.textContent = `አዲስ ምድብ ፍጠር: "${categoryInput.value}"`;
+                        categorySuggestions.appendChild(suggestionItem);
+                    }
+                }
+                
+                categorySuggestions.style.display = 'block';
+            }
+            
+            setFilterBarFilter(filter) {
+                this.currentFilterBarFilter = filter;
+                this.currentSummaryView = 'none';
+                this.applyCurrentFilters();
+                this.updateFilterButtons();
+                
+                if (filter === 'sales') {
+                    this.showToast('ሁሉም ሽያጮች ታሪክ ታይቷል');
+                } else if (filter === 'stock') {
+                    this.showToast('ሁሉም ክምችቶች ታሪክ ታይቷል');
+                } else if (filter === 'soldout') {
+                    this.showToast('የተሸጡ ምርቶች ታይተዋል');
+                } else if (filter === 'wholeProduct') {
+                    this.showToast('ሁሉም ምርቶች ታይተዋል');
+                }
+            }
+            
+            toggleDropdown(dropdownId, button) {
+                const dropdown = document.getElementById(dropdownId);
+                const isVisible = dropdown.style.display === 'block';
+                
+                this.hideDropdowns();
+                
+                if (!isVisible) {
+                    const viewportWidth = window.innerWidth;
+                    const dropdownWidth = Math.min(viewportWidth - 32, 300);
+                    
+                    dropdown.style.position = 'fixed';
+                    dropdown.style.top = '50%';
+                    dropdown.style.left = '50%';
+                    dropdown.style.transform = 'translate(-50%, -50%)';
+                    dropdown.style.width = dropdownWidth + 'px';
+                    dropdown.style.display = 'block';
+                    dropdown.style.maxHeight = '60vh';
+                    dropdown.style.overflowY = 'auto';
+                    dropdown.style.zIndex = '2000';
+                }
+            }
+            
+            hideDropdowns() {
+                document.querySelectorAll('.dropdown-menu').forEach(dropdown => {
+                    dropdown.style.display = 'none';
+                });
+            }
+            
+            setCategoryFilter(category) {
+                this.currentCategoryFilter = category;
+                this.applyCurrentFilters();
+                this.updateFilterButtons();
+            }
+            
+            setTimeFilter(time) {
+                if (time === this.currentTimeFilter || time === '') {
+                    this.currentTimeFilter = '';
+                } else {
+                    this.currentTimeFilter = time;
+                }
+                
+                this.applyCurrentFilters();
+                this.updateFilterButtons();
+            }
+            
+            resetFilters() {
+                this.currentCategoryFilter = '';
+                this.currentTimeFilter = '';
+                this.currentSearchTerm = '';
+                this.showOnlyLowStock = false;
+                this.currentFilterBarFilter = 'wholeProduct';
+                this.currentSummaryView = 'none';
+                
+                document.getElementById('searchInput').value = '';
+                this.hideDropdowns();
+                this.hideHistoryViews();
+                
+                this.applyCurrentFilters();
+                this.updateFilterButtons();
+                this.updateSummaryBar();
+                this.showToast('ሁሉም ማጣሪያዎች ተጠፉ');
+            }
+            
+            calculateProfitPreview() {
+                const batchId = document.getElementById('batchSelect').value;
+                const quantity = parseInt(document.getElementById('saleQuantity').value) || 0;
+                const salePrice = parseFloat(document.getElementById('salePrice').value) || 0;
+                
+                if (batchId && quantity > 0 && salePrice > 0) {
+                    const batch = this.currentBatches.find(b => b.id === parseInt(batchId));
+                    if (batch) {
+                        const profit = (salePrice - batch.costPrice) * quantity;
+                        const formattedProfit = Number(parseFloat(profit).toFixed(2)).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                        document.getElementById('saleProfitPreview').textContent = formattedProfit;
+                    }
+                } else {
+                    document.getElementById('saleProfitPreview').textContent = '0';
+                }
+            }
+            
+            async onBatchSelect(batchId) {
+                const batchInfo = document.getElementById('batchInfo');
+                
+                if (batchId) {
+                    const batch = await this.db.getBatch(parseInt(batchId));
+                    if (batch) {
+                        document.getElementById('batchCostPrice').textContent = batch.costPrice.toFixed(2);
+                        document.getElementById('batchAvailableQuantity').textContent = batch.availableQuantity;
+                        batchInfo.style.display = 'block';
+                        
+                        document.getElementById('saleQuantity').max = batch.availableQuantity;
+                    }
+                } else {
+                    batchInfo.style.display = 'none';
+                }
+                
+                this.calculateProfitPreview();
+            }
+            
+            openAddProductModal() {
+                document.getElementById('productName').value = '';
+                document.getElementById('productCategory').value = '';
+                document.getElementById('productQuantity').value = '';
+                document.getElementById('productCostPrice').value = '';
+                
+                this.openModal('addProductModal');
+                
+                setTimeout(() => {
+                    document.getElementById('productName').focus();
+                }, 100);
+            }
+            
+            openRestockModal(productId) {
+                const product = this.products.find(p => p.id === productId);
+                if (!product) return;
+                
+                this.currentProduct = product;
+                document.getElementById('restockProductName').textContent = product.name;
+                document.getElementById('restockQuantity').value = '';
+                document.getElementById('restockPrice').value = '';
+                
+                this.openModal('restockModal');
+            }
+            
+            async openSaleModal(productId) {
+                const product = this.products.find(p => p.id === productId);
+                if (!product) return;
+                
+                this.currentProduct = product;
+                document.getElementById('saleProductName').textContent = product.name;
+                
+                this.currentBatches = await this.db.getBatchesByProduct(productId);
+                this.currentBatches = this.currentBatches.filter(b => b.availableQuantity > 0);
+                
+                const batchSelect = document.getElementById('batchSelect');
+                batchSelect.innerHTML = '<option value="">የክምችት ቀን ምረጥ</option>';
+                
+                this.currentBatches.forEach((batch, index) => {
+                    const option = document.createElement('option');
+                    option.value = batch.id;
+                    const batchNum = index + 1;
+                    option.textContent = `ክምችት #${batchNum} (${batch.date}) - ${batch.availableQuantity} የሚገኝ`;
+                    batchSelect.appendChild(option);
+                });
+                
+                document.getElementById('saleQuantity').value = '';
+                document.getElementById('salePrice').value = '';
+                document.getElementById('saleProfitPreview').textContent = '0';
+                document.getElementById('batchInfo').style.display = 'none';
+                
+                this.openModal('saleModal');
+            }
+            
+            openDeleteModal(productId) {
+                const product = this.products.find(p => p.id === productId);
+                if (!product) return;
+                
+                this.itemToDelete = productId;
+                document.getElementById('deleteMessage').textContent = 
+                    `እርግጠኛ ነህ/ሽ "${product.name}" ይህን ምርት ማስወገድ ትፈልጋለህ/ሽ?`;
+                
+                this.openModal('deleteModal');
+            }
+            
+            async saveProduct() {
+                const name = document.getElementById('productName').value.trim();
+                const categoryInput = document.getElementById('productCategory').value.trim();
+                const quantity = parseInt(document.getElementById('productQuantity').value);
+                const costPrice = parseFloat(document.getElementById('productCostPrice').value);
+                
+                if (!name) {
+                    this.showToast('እባክዎ ምርት ስም ያስገቡ', 'error');
+                    return;
+                }
+                
+                if (isNaN(quantity) || quantity < 1) {
+                    this.showToast('እባክዎ ትክክለኛ ብዛት ያስገቡ', 'error');
+                    return;
+                }
+                
+                if (isNaN(costPrice) || costPrice < 0) {
+                    this.showToast('እባክዎ ትክክለኛ የግዢ ዋጋ ያስገቡ', 'error');
+                    return;
+                }
+                
+                const finalCategory = categoryInput === '' ? 'ያልተወሰነ' : categoryInput.replace(/\s+/g, ' ').trim();
+                
+                const ethiopianDate = EthiopianDate.now();
+                const timestamp = Date.now();
+                
+                const productData = {
+                    name,
+                    category: finalCategory,
+                    addedDate: ethiopianDate.toString(),
+                    addedDateTimestamp: timestamp,
+                    lastSaleTimestamp: null,
+                    lastRestockTimestamp: null
+                };
+                
+                const batchData = {
+                    productId: 0,
+                    batchNumber: 1,
+                    initialQuantity: quantity,
+                    availableQuantity: quantity,
+                    costPrice: costPrice,
+                    date: ethiopianDate.toString(),
+                    dateTimestamp: timestamp,
+                    type: 'initial'
+                };
+                
+                try {
+                    await this.db.addProduct(productData, batchData);
+                    this.closeModal('addProductModal');
+                    document.getElementById('categorySuggestions').style.display = 'none';
+                    this.showToast('ምርቱ በትክል ተጨምሯል');
+                    
+                    // Reload data to include new category
+                    await this.loadData();
+                } catch (error) {
+                    console.error('Error saving product:', error);
+                    this.showToast('ስህተት ተከስቷል', 'error');
+                }
+            }
+            
+            async saveRestock() {
+                const quantity = parseInt(document.getElementById('restockQuantity').value);
+                const costPrice = parseFloat(document.getElementById('restockPrice').value);
+                
+                if (!this.currentProduct || isNaN(quantity) || quantity <= 0 || isNaN(costPrice) || costPrice < 0) {
+                    this.showToast('እባክዎ ትክክለኛ መረጃ ያስገቡ', 'error');
+                    return;
+                }
+                
+                const existingBatches = await this.db.getBatchesByProduct(this.currentProduct.id);
+                const batchNumber = existingBatches.length + 1;
+                
+                const ethiopianDate = EthiopianDate.now();
+                const timestamp = Date.now();
+                
+                const batchData = {
+                    productId: this.currentProduct.id,
+                    batchNumber: batchNumber,
+                    initialQuantity: quantity,
+                    availableQuantity: quantity,
+                    costPrice: costPrice,
+                    date: ethiopianDate.toString(),
+                    dateTimestamp: timestamp,
+                    type: 'restock'
+                };
+                
+                try {
+                    await this.db.addBatch(batchData);
+                    this.closeModal('restockModal');
+                    this.showToast('ክምችቱ በትክል ተደስቷል');
+                    await this.loadData();
+                } catch (error) {
+                    console.error(error);
+                    this.showToast('ስህተት ተከስቷል', 'error');
+                }
+            }
+            
+            async saveSale() {
+                const batchId = document.getElementById('batchSelect').value;
+                const quantity = parseInt(document.getElementById('saleQuantity').value);
+                const sellingPrice = parseFloat(document.getElementById('salePrice').value);
+                
+                if (!batchId || isNaN(quantity) || quantity <= 0 || isNaN(sellingPrice) || sellingPrice < 0) {
+                    this.showToast('እባክዎ ትክክለኛ መረጃ ያስገቡ', 'error');
+                    return;
+                }
+                
+                const batch = await this.db.getBatch(parseInt(batchId));
+                if (!batch) {
+                    this.showToast('ክምችት አልተገኘም', 'error');
+                    return;
+                }
+                
+                if (quantity > batch.availableQuantity) {
+                    this.showToast(`የሚገኝ ከፍተኛ ብዛት: ${batch.availableQuantity}`, 'error');
+                    return;
+                }
+                
+                const profit = (sellingPrice - batch.costPrice) * quantity;
+                const roundedProfit = Number(parseFloat(profit).toFixed(2));
+                
+                const ethiopianDate = EthiopianDate.now();
+                const timestamp = Date.now();
+                
+                const saleData = {
+                    productId: this.currentProduct.id,
+                    batchId: batch.id,
+                    batchNumber: batch.batchNumber,
+                    quantity: quantity,
+                    sellingPrice: sellingPrice,
+                    costPrice: batch.costPrice,
+                    profit: roundedProfit,
+                    date: ethiopianDate.toString(),
+                    dateTimestamp: timestamp
+                };
+                
+                try {
+                    await this.db.updateBatchQuantity(batch.id, quantity);
+                    
+                    await this.db.addSale(saleData);
+                    
+                    this.closeModal('saleModal');
+                    this.showToast(`ሽያጩ ተመዝግቧል! ትርፍ: ${roundedProfit.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} ብር`);
+                    await this.loadData();
+                } catch (error) {
+                    console.error(error);
+                    this.showToast('ስህተት ተከስቷል', 'error');
+                }
+            }
+            
+            async confirmDelete() {
+                if (!this.itemToDelete) return;
+                
+                try {
+                    await this.db.deleteProduct(this.itemToDelete);
+                    this.showToast('ምርቱ በትክል ተሰርዟል');
+                    
+                    this.closeModal('deleteModal');
+                    this.itemToDelete = null;
+                    await this.loadData();
+                } catch (error) {
+                    console.error(error);
+                    this.showToast('ስህተት ተከስቷል', 'error');
+                }
+            }
+            
+            openModal(modalId) {
+                document.getElementById(modalId).style.display = 'flex';
+            }
+            
+            closeModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+                this.currentProduct = null;
+                this.currentBatches = [];
+                this.hideDropdowns();
+            }
+            
+            showToast(message, type = 'success') {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.style.background = type === 'error' ? 'var(--danger)' : 'var(--dark)';
+                toast.style.display = 'block';
+                
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 2000);
+            }
+        }
+
+        console.log('የምርት ክምችት መተግበሪያ (ባች ስርዓት) ተጀምሯል...');
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
